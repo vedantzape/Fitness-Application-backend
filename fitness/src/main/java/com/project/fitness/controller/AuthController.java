@@ -24,33 +24,27 @@ public class AuthController {
     private final JwtUtils jwtUtils;
 
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> register(@RequestBody RegisterRequest registerRequest){
-        System.out.println("REGISTER API HIT"); // 👈 ADD THIS
+    public ResponseEntity<UserResponse> register(
+            @RequestBody RegisterRequest registerRequest) {
+
+        System.out.println("REGISTER HIT");
+        System.out.println(registerRequest);
+
         return ResponseEntity.ok(userService.register(registerRequest));
     }
 
 
+
+
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest){
-        User user = userRepository.findByEmail(loginRequest.getEmail());
-        if (user == null) {
-            return ResponseEntity.status(401).build();
-        }
+    public ResponseEntity<LoginResponse> login(
+            @RequestBody LoginRequest request) {
 
-        if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())) {
-            return ResponseEntity.status(401).build();
-        }
+        System.out.println("LOGIN HIT");
+        System.out.println(request);
 
-        // create token
-        org.springframework.security.core.userdetails.User userDetails =
-                new org.springframework.security.core.userdetails.User(
-                        user.getEmail(),
-                        user.getPassword(),
-                        java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_" + user.getRole().name()))
-                );
-
-        String token = jwtUtils.generateToken(userDetails);
-
-        return ResponseEntity.ok(new LoginResponse(token));
+        return ResponseEntity.ok(userService.login(request));
     }
+
+
 }

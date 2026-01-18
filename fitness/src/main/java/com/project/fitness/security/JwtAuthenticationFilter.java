@@ -23,8 +23,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getServletPath();
-        return path.startsWith("/api/auth");
+        return request.getServletPath().startsWith("/api/auth");
     }
 
     @Override
@@ -39,8 +38,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
 
-            if (jwtUtils.validateJwtToken(token)) {
-                String username = jwtUtils.getUsernameFromJwt(token);
+            if (jwtUtils.validateToken(token)) {
+                String username = jwtUtils.getEmailFromToken(token);
 
                 if (username != null &&
                         SecurityContextHolder.getContext().getAuthentication() == null) {

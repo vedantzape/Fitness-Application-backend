@@ -7,6 +7,7 @@ import com.project.fitness.model.User;
 import com.project.fitness.repo.ActivityRepository;
 import com.project.fitness.repo.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,22 +20,32 @@ public class ActivityService {
     private final ActivityRepository activityRepository;
     private final UserRepository userRepository;
 
-    // NOTE: We accept ActivityRequest (same DTO) but identify user via email from JWT
-    public ActivityResponse trackActivity(ActivityRequest activityRequest, String email) {
+    public ActivityResponse trackActivity(ActivityRequest request) {
+
+        String email = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName(); // from JWT
+
         User user = userRepository.findByEmail(email);
-        if (user == null) throw new RuntimeException("Invalid user: " + email);
+        if (user == null) {
+            throw new RuntimeException("User not found");
+        }
 
         Activity activity = Activity.builder()
                 .user(user)
-                .activityType(activityRequest.getActivityType())
-                .additionalMetrics(activityRequest.getAdditionalMetrics())
-                .caloriesBurned(activityRequest.getCaloriesBurned())
-                .startAt(activityRequest.getStartAt())
-                .duration(activityRequest.getDuration())
+                .activityType(request.getActivityType())
+                .additionalMetrics(request.getAdditionalMetrics())
+                .duration(request.getDuration())
+                .caloriesBurned(request.getCaloriesBurned())
+                .startAt(request.getStartAt())
                 .build();
+
         Activity savedActivity = activityRepository.save(activity);
+
         return mapToResponse(savedActivity);
     }
+
 
     private ActivityResponse mapToResponse(Activity savedActivity) {
         ActivityResponse activityResponse = new ActivityResponse();
@@ -50,13 +61,19 @@ public class ActivityService {
         return activityResponse;
     }
 
-    public List<ActivityResponse> getUserActivities(String email) {
-        User user = userRepository.findByEmail(email);
-        if (user == null) throw new RuntimeException("User not found: " + email);
+    public List<ActivityResponse> getMyActivities() {
 
-        List<Activity> activitiyList = activityRepository.findByUserId(user.getId());
-        return activitiyList.stream()
+        String email = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        User user = userRepository.findByEmail(email);
+
+        return activityRepository.findByUserId(user.getId())
+                .stream()
                 .map(this::mapToResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
+
 }

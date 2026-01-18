@@ -19,17 +19,14 @@ public class ActivityController {
 
     @PostMapping
     public ResponseEntity<ActivityResponse> trackActivity(
-            @RequestBody ActivityRequest activityRequest,
-            Authentication authentication){
-        // Ignore any userId client sent. Use authenticated user instead.
-        String email = authentication.getName();
-        return ResponseEntity.ok(activityService.trackActivity(activityRequest, email));
+            @RequestBody ActivityRequest request) {
+
+        return ResponseEntity.ok(activityService.trackActivity(request));
     }
 
     @GetMapping
-    public ResponseEntity<List<ActivityResponse>> getUserActivities(Authentication authentication){
-        String email = authentication.getName();
-        return ResponseEntity.ok(activityService.getUserActivities(email));
+    public ResponseEntity<List<ActivityResponse>> getMyActivities() {
+        return ResponseEntity.ok(activityService.getMyActivities());
     }
 
 }
